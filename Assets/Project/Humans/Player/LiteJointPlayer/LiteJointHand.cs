@@ -32,12 +32,12 @@ public class LiteJointHand : MonoBehaviour {
 	Color color;
 	float visRange;
 	void Update() { 
-		VRGizmos.Ray(palm.position, palm.forward * visRange, color); 
+		VRGizmos.DrawRay(palm.position, palm.forward * visRange, color); 
 		if (grabInteractable) {
 			grabInteractable.input = Input;
 			grabInteractable.OnHold?.Invoke();
 		}
-		VRGizmos.Axis(transform.position, transform.rotation, 0.05f);
+		VRGizmos.DrawAxis(transform.position, transform.rotation, 0.05f);
 	}
 
 	void FixedUpdate() {
@@ -58,7 +58,6 @@ public class LiteJointHand : MonoBehaviour {
 			grabJoint.targetRotation = Quaternion.Lerp(Quaternion.identity, targetGrabRot, t);
 
 			if (IsTwoHand) {
-				// I don't understand any of this shit. Thank god for gippity.
 				// todo: smooth return, degenerate falloff, grabinteractable implementation, parallel axis theorem
 				Vector3 forward = itemGrabRotation * Vector3.forward;
 				Vector3 forceAxis = grabbedBody.rotation * forward;
@@ -77,12 +76,12 @@ public class LiteJointHand : MonoBehaviour {
 				grabbedBody.AddTorque(spring - damper, ForceMode.Acceleration);
 
 				Quaternion rot = grabbedBody.rotation;
-				VRGizmos.Ray(grabbedBody.position, rot * itemGrabRotation * Vector3.right, Color.red);
-				VRGizmos.Ray(grabbedBody.position, rot * up, Color.green);
-				VRGizmos.Ray(grabbedBody.position, rot * forward, Color.blue);
-				VRGizmos.Ray(grabbedBody.position, rb.rotation * Vector3.up, Color.yellow);
-				VRGizmos.Ray(grabbedBody.position, projected, Color.white);
-				MyGizmos.Label(rb.position, $"{spring:f2} - {damper:f2}\n{spring-damper:f2}", Time.fixedDeltaTime);
+				VRGizmos.DrawRay(grabbedBody.position, rot * itemGrabRotation * Vector3.right, Color.red);
+				VRGizmos.DrawRay(grabbedBody.position, rot * up, Color.green);
+				VRGizmos.DrawRay(grabbedBody.position, rot * forward, Color.blue);
+				VRGizmos.DrawRay(grabbedBody.position, rb.rotation * Vector3.up, Color.yellow);
+				VRGizmos.DrawRay(grabbedBody.position, projected, Color.white);
+				VRGizmos.Label(rb.position, $"{spring:f2} - {damper:f2}\n{spring-damper:f2}");
 			}
 		} else {
 			Body foundBody = null;
@@ -159,7 +158,7 @@ public class LiteJointHand : MonoBehaviour {
 		grabJoint.slerpDrive = Drive(0, 0);
 		itemGrabRotation = grabbedBody.InverseTransformRotation(Quaternion.LookRotation(other.rb.position - rb.position, rb.rotation * Vector3.up));
 		handGrabRotation = transform.InverseTransformRotation(Quaternion.LookRotation(other.transform.position - transform.position, transform.up));
-		VRGizmos.Axis(transform.position, grabbedBody.rotation * itemGrabRotation, 1f);
+		VRGizmos.DrawAxis(transform.position, grabbedBody.rotation * itemGrabRotation, 1f);
 		// grabinteractable has a defined up, here up is just what it is when u grabbed
 	}
 

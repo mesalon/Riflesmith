@@ -32,6 +32,7 @@ public class LiteJointPlayer : MonoBehaviour, IVRAnchorProvider  {
 		rb = GetComponent<Rigidbody>();
 		playerRotation = Quaternion.identity;
 		VRPlayer.anchorProvider = this;
+		print($"gm");
 	}
 
 

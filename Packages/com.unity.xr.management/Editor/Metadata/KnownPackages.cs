@@ -28,7 +28,7 @@ namespace UnityEditor.XR.Management.Metadata
                 if (m_LabelContent != null)
                     return;
 
-                var tooltip = UnityEditorInternal.InternalEditorUtility.HasPro() ? string.Empty : k_VisionOSLicenseTooltip;
+                var tooltip = string.Empty;
                 m_LabelContent = new GUIContent(k_VisionOSLoaderName,  tooltip);
             }
 
@@ -169,7 +169,7 @@ namespace UnityEditor.XR.Management.Metadata
                             },
                         },
                     },
-                    disabled = !UnityEditorInternal.InternalEditorUtility.HasPro()
+                    disabled = true
                 }
             });
 #endif

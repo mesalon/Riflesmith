@@ -2,7 +2,6 @@
 using UnityEngine.SceneManagement;
 using UnityEngine;
 using System.Linq;
-using UnityEditor;
 
 public class GameManager : MonoBehaviour {
 	public static Camera Camera => Camera.allCameras
@@ -36,17 +35,6 @@ public class GameManager : MonoBehaviour {
 			loading.SetActive(false);
 			if (SceneManager.GetActiveScene().name == "Day One") { TransitionScene("Main"); }
 		};
-	}
-
-	void Update() {
-		MyGizmos.Label(Vector3.up, "Please commit suicide immediately");
-	}
-	[SerializeField] int a;
-	void OnDrawGizmos() {
-		if (!Application.isPlaying) return;
-		GUIStyle style = new GUIStyle(EditorStyles.label);
-		style.fontSize = a;
-		Handles.Label(Vector3.up,  "Please commit suicide immediately", style);
 	}
 
 	public async void TransitionScene(string scene) {

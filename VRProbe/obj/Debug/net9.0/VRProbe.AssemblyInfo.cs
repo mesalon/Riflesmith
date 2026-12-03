@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("VRProbe")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+692079281080a4a6d50b2f25eb794e5d6699772d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b1e67a51396cc00f0776180fccad853a881810e2")]
 [assembly: System.Reflection.AssemblyProductAttribute("VRProbe")]
 [assembly: System.Reflection.AssemblyTitleAttribute("VRProbe")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

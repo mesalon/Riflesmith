@@ -57,7 +57,7 @@ public struct Sighting {
 
 			if (visualDebug) {
 				Debug.Log($"helno?");
-				MyGizmos.Label(eyes.position, $"Angle: {angle:f2}, Distance: {distance:f2}\nScore: {score:f2}, Detection Time: {1/score:f2}s", Time.fixedDeltaTime);
+				VRGizmos.Label(eyes.position, $"Angle: {angle:f2}, Distance: {distance:f2}\nScore: {score:f2}, Detection Time: {1/score:f2}s", Time.fixedDeltaTime);
 			}
 			if (!enemies.ContainsKey(target)) { // First time seeing this chump?
 				if (score > 0) { enemies.TryAdd(target, new()); }
@@ -75,7 +75,7 @@ public struct Sighting {
 			if (visualDebug) {
 				Color alpha = new(1, 1, 1, 0.5f);
 				Color c = Colormaps.Plasma(InverseLerp(0, maxHeatmapRate, score));
-				VRGizmos.Ray(eyes.position, eyes.forward * 50, Color.blue);
+				VRGizmos.DrawRay(eyes.position, eyes.forward * 50, Color.blue);
 				Ext.DrawCubeLine(eyes.position, targetPos, c * alpha, Time.fixedDeltaTime);
 				Ext.DrawCubeRay(target.transform.position, s.accumulator * (2 * up), Colormaps.Plasma(s.accumulator), Time.fixedDeltaTime, 0.2f);
 			}

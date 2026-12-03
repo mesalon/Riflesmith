@@ -30,7 +30,7 @@ using UnityEngine;
 			current = action;
 			current?.Enter();
 		}
-		MyGizmos.Label(ctx.Center + Vector3.up, $"Action: {current}");
+		VRGizmos.Label(ctx.Center + Vector3.up, $"Action: {current}");
 		current?.Tick();
 	}
 

@@ -23,7 +23,7 @@ public class Chamber : BasicPart {
 	}
 
 	void Update() {
-		MyGizmos.Label(transform.position, cartridge.data ? $"Chamber: {cartridge.data}" : "");
+		VRGizmos.Label(transform.position, cartridge.data ? $"Chamber: {cartridge.data}" : "");
 		if (cartridge.data) cartridge.Render(roundT.localToWorldMatrix);
 	}
 }

@@ -40,7 +40,7 @@ public class Bolt : BasicPart {
 
 	void Update() {
 		if (cartridge.data) cartridge.Render(roundT.localToWorldMatrix);
-		MyGizmos.Label(roundT.position, cartridge.data ? $"Bolt: {cartridge.data}" : "");
+		VRGizmos.Label(roundT.position, cartridge.data ? $"Bolt: {cartridge.data}" : "");
 	}
 
 	public void Set(float value) {

@@ -30,12 +30,12 @@ public struct Projectile {
 						}, hit.point, hit.normal);
 			}
 			col = Color.red;
-			if (pm.showDebugTracers) { MyGizmos.Label(hit.point, $"{hit.collider}", pm.debugTracerTime); }
+			if (pm.showDebugTracers) { VRGizmos.Label(hit.point, $"{hit.collider}", pm.debugTracerTime); }
 			doTerminate = true;
 			break;
 		}
 
-		if (pm.showDebugTracers) { VRGizmos.Line(lastPosition, position, col, pm.debugTracerTime); }
+		if (pm.showDebugTracers) { VRGizmos.DrawLine(lastPosition, position, col, pm.debugTracerTime); }
 
 		Quaternion lookRot = Quaternion.LookRotation(velocity);
 		Vector3 scale = data.tailMat.GetVector("_Scale");

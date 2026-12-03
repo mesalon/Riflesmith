@@ -43,7 +43,7 @@ public static class Ext {
 		foreach (Transform t in root.GetComponentsInChildren<Transform>()) {
 			if (t != root)  {
 				Debug.DrawLine(t.position, t.parent.position, col);
-				VRGizmos.Line(t.position, t.parent.position, col);
+				VRGizmos.DrawLine(t.position, t.parent.position, col);
 			}
 		}
 	}

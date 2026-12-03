@@ -1,0 +1,134 @@
+using UnityEngine;
+using Animancer;
+using Pathfinding;
+using System.Collections.Generic;
+using System;
+
+[System.Serializable] public class BotLocomotion {
+	[SerializeField] LinearMixerTransition startMovement;
+	[SerializeField] LinearMixerTransition walkForward;
+	[SerializeField] AnimationClip idle, stop;
+	[SerializeField] Animator animator;
+	private Seeker seeker;
+	private Path path;
+	private AnimancerLayer lowerAnim;
+	private CharacterController cc;
+	private Nubot ctx;
+	private Vector3 destination;
+	private Vector3 moveDirection;
+	private float stoppingDistance;
+	private int cornerIdx;
+
+	public void Init(Nubot ctx) {
+		this.ctx = ctx;
+		cc = ctx.GetComponent<CharacterController>();
+		seeker = ctx.GetComponent<Seeker>();
+		lowerAnim = ctx.anim.Layers[0];
+		lowerAnim.Play(idle);
+		stoppingDistance = stop.averageSpeed.magnitude * stop.length;
+
+		startMovement.Events.OnEnd += () => {
+			lowerAnim.Play(walkForward, 0);
+		};
+	}
+
+
+	public void Tick() {
+		if (Input.GetMouseButtonDown(0) && Physics.Raycast(Camera.main.ScreenPointToRay(Input.mousePosition), out RaycastHit hit)) {
+			MoveTo(hit.point);
+		}
+
+		if (lowerAnim.CurrentState == walkForward.State) {
+			float angle = 0;
+			List<Vector3> vp = path.vectorPath;
+			long t = Ext.Timestamp;
+			int lookAround = 2;
+			for (int i = -lookAround; i <= lookAround; i++) { // The character may encounter corners that are close to one another, where the turn may not finish before the next one begins. This combines the angle ahead and behind to get a more accurate result.
+				if (cornerIdx + i > 0 && cornerIdx + i < vp.Count - 1) {
+					float ang = GetAngleForCorner(cornerIdx + i);
+					//VRGizmos.Label(ctx.transform.position + new Vector3(0, 1 + 0.15f * i, 0), $"Lookahead {i}: {ang}"); 
+					angle += ang;
+				}
+			}
+			Ext.LogTime(t, "Angle");
+			walkForward.State.Parameter = angle;
+			VRGizmos.Label(ctx.transform.position, $"i: {cornerIdx}, angle: {walkForward.State.Parameter}");
+
+
+			Vector3 pathDir = (vp[cornerIdx] - vp[cornerIdx-1]).normalized;
+			if (cornerIdx < vp.Count - 1) {
+				if (Vector3.Dot(pathDir, vp[cornerIdx] - ctx.transform.position) < 0) { 
+					cornerIdx++; 
+				}
+			} else {
+				Debug.Log($"stopping");
+				Vector3 stopAt = vp[cornerIdx] - pathDir * stoppingDistance;
+				VRGizmos.Label(stopAt, $"stop");
+				if (Vector3.Dot(pathDir, stopAt - ctx.transform.position) < 0) { lowerAnim.Play(stop); }
+			}
+		}
+	}
+
+	private float GetAngleForCorner(int i) { // Returns the angle for the turn if the character is within the turning zone of the corner
+		Vector3 corner = path.vectorPath[i];
+		Vector3 toCorner = (corner - path.vectorPath[i-1]).normalized;
+		Vector3 toNextCorner = (path.vectorPath[i+1] - corner).normalized;
+		float angle = Vector3.SignedAngle(toCorner, toNextCorner, Vector3.up);
+		float distance = GetDistanceForTurn(angle);
+		Vector3 turnStart = corner - toCorner * distance;
+		Vector3 turnEnd = corner + toNextCorner * distance;
+		float dotStart = Vector3.Dot(toCorner, turnStart - ctx.transform.position);
+		float dotEnd = Vector3.Dot(toNextCorner, turnEnd - ctx.transform.position);
+		/*
+		VRGizmos.Label(turnStart, $"{i} start: {dotStart}");
+		VRGizmos.Label(turnEnd, $"{i} end: {dotEnd}");
+		VRGizmos.Label(corner, $"{i} dist: {distance}");
+		*/
+		if (dotStart < 0 && dotEnd > 0) { return angle; }
+		else { return 0; }
+	}
+
+	private float GetDistanceForTurn(float angle) { // Still off by just a few degrees.. Perhaps this should just be a lookup table
+		AnimationClip turn = (AnimationClip)(angle < 0 ? walkForward.Animations[0] : walkForward.Animations[2]);
+		AnimationClip walk = (AnimationClip)walkForward.Animations[1];
+		float blend = Mathf.Abs(angle / 180);
+		float vx = ((1-blend) * walk.averageSpeed.x + blend * turn.averageSpeed.x) * animator.humanScale;
+		float vz = ((1-blend) * walk.averageSpeed.z + blend * turn.averageSpeed.z) * animator.humanScale;
+		float w = blend * turn.averageAngularSpeed;
+		float rad = angle * Mathf.Deg2Rad;
+		float x = (vx * Mathf.Sin(rad) + vz * (1 - Mathf.Cos(rad))) / w;
+		float z = (vz * Mathf.Sin(rad) - vx * (1 - Mathf.Cos(rad))) / w;
+		return z - x * Mathf.Cos(rad) / Mathf.Sin(rad);
+	}
+
+	public void MoveTo(Vector3 position) {
+		if (destination != position) {
+			seeker.StartPath(ctx.transform.position, position, OnPathComplete);
+		}
+	}
+
+	private void OnPathComplete(Path p) {
+		if (!p.error) { 
+			path = p; 
+			cornerIdx = 1;
+			destination = path.vectorPath[^1];
+			Vector3 moveDir = (path.vectorPath[cornerIdx] - ctx.transform.position).FlattenY();
+			float angle = Vector3.SignedAngle(ctx.transform.forward, moveDir, Vector3.up);
+			Debug.Log($"Starting path at angle {angle}");
+			lowerAnim.Play(startMovement, 0);
+			startMovement.State.Parameter = angle;
+		}
+		else { Debug.Log($"Error occured during OnPathComplete ({p.error})"); }
+	}
+
+	[SerializeField] bool useCC;
+	public void AnimatorMove(Animator anim) {
+		if (useCC) {
+			cc.Move(anim.deltaPosition);
+			cc.transform.rotation *= anim.deltaRotation;
+		} else {
+			ctx.transform.position += anim.deltaPosition;
+			ctx.transform.rotation *= anim.deltaRotation;
+		}
+	}
+}

@@ -61,8 +61,10 @@ using Animancer;
 	}
 
 	public void LateTick() {
+		/*
 		lookIK.solver.Update();
 		IK.solver.Update();
+		*/
 	}
 
 	public void Look(Vector3 direction) {

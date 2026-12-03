@@ -25,6 +25,8 @@ EditorBuildSettings:
       type: 2}
     Unity.XR.OpenVR.Settings: {fileID: 11400000, guid: af52cf6a5c960ce118216f3e6fc9bf13,
       type: 2}
+    com.unity.addressableassets: {fileID: 11400000, guid: 9fdc3fb848588ad4fb19fa033db0e8e7,
+      type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f,
       type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 6768aec475a0e40fc9def97ed003f499,

@@ -16,15 +16,18 @@ public class VRPlayer : MonoBehaviour, IVRAnchorProvider {
 	[SerializeField] VRInputProvider inputProvider;
 	private Process VRProbe;
 
-	void Awake() {
+	void Start() {
 		camera = GetComponent<Camera>();
 		Anchor = new(transform.position, transform.rotation);
+		StartVR();
+		return;
 		if (!UseMockHMD) {
 			CreateProbe();
 		} else {
 			Application.onBeforeRender += UpdateInput;
 		}
 		Input = VRInput.TPose;
+
 	}
 
 	void OnDisable() { Application.onBeforeRender -= UpdateInput; }
@@ -40,7 +43,6 @@ public class VRPlayer : MonoBehaviour, IVRAnchorProvider {
 		if (VRProbe != null && VRProbe.HasExited) {
 			if (VRProbe.ExitCode == 0) {
 				VRProbe = null;
-				Debug.Log($"hi");
 				StartVR();
 			}
 		}
